@@ -83,6 +83,16 @@ const volumeCommands: VolumeCommandDefinition[] = [
 	{ command: 'VOL25%', volume: 25, message: 'Coding SFX volume set to 25%' }
 ];
 
+function showCommandList(): void {
+	const toggleList = toggleCommands.map(c => c.command).join(', ');
+	const volumeList = volumeCommands.map(c => c.command).join(', ');
+
+	const message = `Commands:\n\nToggles:\n${toggleList}\n\nVolume:\n${volumeList}\n\nOther:\nLISTCOMMANDS`;
+
+	vscode.window.showInformationMessage(message, { modal: true });
+}
+
+
 let isInternalEdit = false;
 let soundVolume = 100;
 
@@ -189,6 +199,12 @@ async function applyVolumeCommand(editor: vscode.TextEditor, definition: VolumeC
 }
 
 async function handleTypedCommands(editor: vscode.TextEditor, lineText: string): Promise<boolean> {
+	if (lineText.endsWith('LISTCOMMANDS')) {
+		await removeTypedCommand(editor, 'LISTCOMMANDS');
+		showCommandList();
+		return true;
+	}
+
 	const toggleCommand = findToggleCommand(lineText);
 	if (toggleCommand) {
 		await applyToggleCommand(editor, toggleCommand);
